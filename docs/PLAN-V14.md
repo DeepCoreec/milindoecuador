@@ -19,14 +19,15 @@
 
 ## Fase 45 · Fichas que convencen (migración 0025)
 
-- **45.1 Base (migración 0025):** en `places`: platos o servicios estrella (hasta 3, nombre y precio opcional),
-  accesibilidad (rampa, baño adaptado) y formas de pago (efectivo, tarjeta, transferencia), todo opcional.
-  Horario estructurado opcional por día (para la fase 45.4). RLS igual que el resto de la ficha: escribe el servidor.
+- **45.1 Base (migración 0025):** platos o servicios estrella (hasta 3, nombre y precio opcional; tabla `place_dishes`
+  con el filtro de palabras), accesibilidad (rampa, baño adaptado) y formas de pago (efectivo, tarjeta, transferencia) en
+  `places`, todo opcional. El **horario por día ya existe** (`places.opening_hours`, migración 0007, y `src/lib/horario.ts`;
+  «Cerca de mí» ya lo usa): no se crea nada nuevo (corregido el 2026-12-04). RLS igual que el resto de la ficha: escribe el servidor.
 - **45.2 «Qué pedir»:** el dueño los llena en «Mi negocio» (con el filtro de palabras); la ficha los muestra arriba,
   antes de la historia. En restaurantes y cafés se llama «Qué pedir»; en otras categorías, «Lo más pedido».
 - **45.3 Accesibilidad y pago en la ficha:** iconos claros (rampa, tarjeta…) y filtros en la categoría.
-- **45.4 «Abierto ahora»:** si el dueño llenó el horario por día, el filtro «Abierto ahora» aparece en categorías,
-  en «Cerca de mí» y en el buscador. El horario en texto libre de siempre se mantiene y no es obligatorio.
+- **45.4 «Abierto ahora»:** con el horario por día que ya existe, el filtro «Abierto ahora» aparece en categorías y en
+  el buscador (en «Cerca de mí» ya está). El horario en texto libre de siempre se mantiene y no es obligatorio.
 - **Puerta:** un negocio llena platos, accesibilidad, pago y horario por día; sus filtros funcionan; nada es
   obligatorio y las fichas sin esos datos se ven igual que hoy; RLS probado; revisión sin hallazgos altos.
 
