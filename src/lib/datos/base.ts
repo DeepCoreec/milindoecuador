@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ESPECIALIDADES, IDIOMAS, leerLista } from "@/lib/guias";
+import { leerPlatosDe } from "./platos";
 import { urlPublicaFoto, urlPublicaVideo } from "@/lib/fotos";
 import { leerHorario } from "@/lib/horario";
 import { enlacesDeFila } from "@/lib/redes";
@@ -172,8 +173,9 @@ export async function leerLugar(db: SupabaseClient, urlBase: string, ciudad: str
   if (error) fallo("el lugar", error);
   if (!data) return null;
 
-  const [nota, resenas] = await Promise.all([
+  const [nota, platos, resenas] = await Promise.all([
     notas(db, [data.id]),
+    leerPlatosDe(db, data.id),
     db
       .from("reviews")
       .select("id, user_id, stars, text, owner_reply, created_at, profiles(display_name)")
@@ -195,6 +197,7 @@ export async function leerLugar(db: SupabaseClient, urlBase: string, ciudad: str
   return {
     ...aResumen(data, nota, Date.now()),
     id: data.id,
+    platos,
     descripcion: data.description,
     horario: data.hours,
     direccion: data.address,

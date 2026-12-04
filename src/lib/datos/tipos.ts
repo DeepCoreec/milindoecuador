@@ -1,4 +1,5 @@
 import type { Horario } from "@/lib/horario";
+import type { Plato } from "@/lib/platos";
 import type { Enlaces } from "@/lib/redes";
 
 /** Formas de los datos que usan las páginas. Iguales con datos de muestra o con Supabase. */
@@ -72,6 +73,8 @@ export type LugarDetalle = LugarResumen & {
   video?: { src: string; portada: string | null; duracion: number } | null;
   fotos: Foto[];
   resenas: Resena[];
+  /** Versión 14 (45.2): platos o servicios estrella («Qué pedir»), hasta 3. */
+  platos?: Plato[];
   /** Versión 13: perfil público del guía turístico (solo en la categoría "guias"). Nombres ya traducidos. */
   guia?: { idiomas: string[]; especialidades: string[]; zonas: string | null } | null;
 };

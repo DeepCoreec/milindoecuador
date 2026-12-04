@@ -5,6 +5,7 @@ import { FotosLugar } from "@/components/admin/FotosLugar";
 import { VideoNegocio } from "@/components/admin/VideoNegocio";
 import { EstadoNegocio } from "@/components/dueno/EstadoNegocio";
 import { PerfilGuia } from "@/components/dueno/PerfilGuia";
+import { PlatosEstrella } from "@/components/dueno/PlatosEstrella";
 import { RecorridosGuia } from "@/components/dueno/RecorridosGuia";
 import { Estadisticas } from "@/components/dueno/Estadisticas";
 import { RespuestaDueno } from "@/components/dueno/RespuestaDueno";
@@ -12,6 +13,7 @@ import { Cabecera } from "@/components/layout/Cabecera";
 import { Pie } from "@/components/layout/Pie";
 import { Insignia } from "@/components/ui/Insignia";
 import { getEstadisticas, getMiNegocio, getMisRecorridos, requireDueno } from "@/lib/datos/dueno";
+import { tituloPlatos } from "@/lib/platos";
 import { getSitios } from "@/lib/datos/sitios";
 import { getVideoPrivado } from "@/lib/datos/video";
 import { fechaLarga } from "@/lib/enlaces";
@@ -61,6 +63,8 @@ export default async function PaginaMiNegocio({ params }: PageProps<"/mi-negocio
 
         {n.guia && <PerfilGuia lugar={n.id} perfil={n.guia} />}
         {n.guia && <RecorridosGuia lugar={n.id} recorridos={recorridos} opciones={opciones} />}
+
+        <PlatosEstrella lugar={n.id} titulo={tituloPlatos(n.categoriaSlug)} platos={n.platos} />
 
         <section aria-labelledby="t-datos" className="grid gap-3">
           <h2 id="t-datos" className={titulo}>

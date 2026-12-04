@@ -1,5 +1,7 @@
 import "server-only";
 import { ESPECIALIDADES, IDIOMAS, leerLista, type Especialidad, type Idioma } from "@/lib/guias";
+import type { Plato } from "@/lib/platos";
+import { leerPlatosDe } from "./platos";
 import { notFound } from "next/navigation";
 import { requireUsuario, type Usuario } from "@/lib/auth";
 import { urlPublicaFoto } from "@/lib/fotos";
@@ -75,6 +77,10 @@ export type MiNegocio = {
   id: string;
   nombre: string;
   categoria: string;
+  /** El código de la categoría (por ejemplo "restaurantes"). */
+  categoriaSlug: string;
+  /** «Qué pedir» (versión 14, 45.2). */
+  platos: Plato[];
   ruta: string;
   estado: EstadoFicha;
   sector: string;
@@ -145,7 +151,7 @@ export async function getMiNegocio(usuario: Usuario, lugarId: string): Promise<M
     .maybeSingle();
   if (!l) notFound();
 
-  const [fotos, resenas] = await Promise.all([
+  const [fotos, resenas, platos] = await Promise.all([
     db.from("place_photos").select("id, storage_path, alt_text").eq("place_id", l.id).order("sort_order").order("created_at"),
     db
       .from("reviews")
@@ -164,10 +170,13 @@ export async function getMiNegocio(usuario: Usuario, lugarId: string): Promise<M
           profiles: { display_name: string } | null;
         }[]
       >(),
+    leerPlatosDe(db, l.id),
   ]);
   const url = exigirConfigSupabase().url;
   return {
     id: l.id,
+    categoriaSlug: l.categories?.slug ?? "",
+    platos,
     nombre: l.name,
     categoria: l.categories?.name ?? "",
     ruta: `/${l.cities?.slug ?? "guayaquil"}/${l.categories?.slug ?? ""}/${l.slug}`,
