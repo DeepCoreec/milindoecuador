@@ -79,3 +79,15 @@ describe("buscarConSugerencia (la búsqueda completa)", () => {
     expect(await buscarConSugerencia("quito", "almuerzo")).toEqual({ lugares: [], sugerida: null });
   });
 });
+
+describe("el diccionario y las categorías reales", () => {
+  it("cada categoría del diccionario existe en la base (si se borra una, esta prueba avisa)", async () => {
+    const { readFileSync, readdirSync } = await import("node:fs");
+    const sql = readdirSync("supabase/migrations").map((f) => readFileSync(`supabase/migrations/${f}`, "utf8")).join("\n");
+    const reales = new Set([...sql.matchAll(/\('([a-z-]+)',\s*'[^']+',\s*\d+/g)].map((m) => m[1]));
+    const fuente = readFileSync("src/lib/busqueda-dicha.ts", "utf8");
+    const delDiccionario = [...fuente.matchAll(/^\s{2}\[\s*(?:\n\s+)?"([a-z-]+)",/gm)].map((m) => m[1]);
+    expect(delDiccionario.length).toBeGreaterThanOrEqual(13);
+    for (const slug of delDiccionario) expect(reales.has(slug), slug).toBe(true);
+  });
+});
