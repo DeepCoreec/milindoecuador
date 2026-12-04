@@ -52,3 +52,21 @@ export const esquemaPerfilGuiaRegistro = esquemaPerfilGuia.omit({ lugar: true })
 
 /** Redes y página web al registrarse (2026-11-07): las mismas reglas que en «Mi negocio» y en el panel. */
 export const esquemaEnlacesRegistro = esquemaLugar.pick({ web: true, facebook: true, instagram: true, tiktok: true, youtube: true });
+
+// «Qué pedir» (versión 14, 45.2): hasta 3 platos con precio opcional. La base vuelve a revisar todo (migración 0025).
+export const esquemaPlatos = z.object({
+  lugar: z.uuid(),
+  platos: z
+    .array(
+      z.object({
+        nombre: z
+          .string()
+          .trim()
+          .min(2, "El nombre de cada plato: al menos 2 letras")
+          .max(60, "El nombre de cada plato: máximo 60 caracteres")
+          .refine(sinInvisibles, "El nombre de cada plato: usa solo letras, números y signos comunes"),
+        precio: z.number("El precio no es válido: escribe, por ejemplo, 3,50").min(0, "El precio no puede ser negativo").max(1000, "El precio máximo es 1000").nullable(),
+      }),
+    )
+    .max(3, "Máximo 3 platos"),
+});

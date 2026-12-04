@@ -28,6 +28,7 @@ import { esFavorito, getMiResena } from "@/lib/datos/cuenta";
 import { getCategoria, getCiudad, getLugar, tonoDeCategoria } from "@/lib/datos/lugares";
 import { enlaceComoLlegar, enlaceWhatsApp, mostrarWhatsApp } from "@/lib/enlaces";
 import { resumenHorario } from "@/lib/horario";
+import { textoPrecioPlato, tituloPlatos } from "@/lib/platos";
 import { enlaceRutaGoogle, enlaceRutaWaze } from "@/lib/ubicacion";
 import { paraCompartir } from "@/lib/sitio";
 
@@ -311,6 +312,21 @@ export default async function FichaLugar({ params }: Props) {
                         {textoDuracion(rc.duracion)} · {textoPrecio(rc.precio)} · {rc.paradas.length} paradas
                       </p>
                       <p className="m-0 line-clamp-2 text-[15px] leading-[22px]">{rc.paradas.map((x) => x.nombre).join(" → ")}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {lugar.platos && lugar.platos.length > 0 && (
+              <section aria-labelledby="t-pedir" className="grid gap-3">
+                <h2 id="t-pedir" className="m-0 font-rotulo text-xl leading-[26px] font-normal md:text-2xl md:leading-[30px]">
+                  {tituloPlatos(categoria.slug)}
+                </h2>
+                <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-3">
+                  {lugar.platos.map((p) => (
+                    <li key={p.nombre} className="flex items-baseline justify-between gap-3 rounded-xl border border-linea bg-papel-alto px-4 py-3">
+                      <span className="text-[17px] leading-6 font-semibold">{p.nombre}</span>
+                      {p.precio !== null && <span className="flex-none text-[17px] leading-6 text-celeste-tinta">{textoPrecioPlato(p.precio)}</span>}
                     </li>
                   ))}
                 </ul>

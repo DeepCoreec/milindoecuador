@@ -10,7 +10,8 @@ import { urlPublicaFoto } from "@/lib/fotos";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { configSupabase, exigirConfigSupabase } from "@/lib/supabase/config";
 import { esEnlaceCorto } from "@/lib/ubicacion";
-import { DESCRIPCION_PENDIENTE, esquemaEstadoDueno, esquemaFotoDueno, esquemaNegocio, esquemaPerfilGuia, esquemaRespuestaDueno, esquemaSubidaDueno } from "@/lib/validacion/dueno";
+import { leerPrecio, MAX_PLATOS } from "@/lib/platos";
+import { DESCRIPCION_PENDIENTE, esquemaEstadoDueno, esquemaFotoDueno, esquemaNegocio, esquemaPerfilGuia, esquemaPlatos, esquemaRespuestaDueno, esquemaSubidaDueno } from "@/lib/validacion/dueno";
 import { esquemaIdFoto, esquemaMoverFoto } from "@/lib/validacion/admin";
 import { esquemaBorrarRecorrido, esquemaRecorrido } from "@/lib/validacion/recorridos";
 import { getSitios } from "@/lib/datos/sitios";
@@ -411,6 +412,43 @@ export async function guardarPerfilGuia(_previo: EstadoDueno, datos: FormData): 
     mensaje: pierde ? "Perfil guardado. Como cambiaste el número de credencial, revisaremos otra vez tu acreditación." : "Perfil guardado",
     intento: Date.now(),
   };
+}
+
+/**
+ * «Qué pedir» / «Lo más pedido» (versión 14, 45.2): hasta 3 platos o servicios estrella con precio opcional.
+ * Zod → sesión y dueño → límite diario → guarda con admin.ts (la función de la base los reemplaza todos en una
+ * transacción y pasa los nombres por el filtro de palabras, migración 0025). Una fila sin nombre se ignora.
+ */
+export async function guardarPlatos(_previo: EstadoDueno, datos: FormData): Promise<EstadoDueno> {
+  const platos: { nombre: string; precio: number | null }[] = [];
+  for (let i = 1; i <= MAX_PLATOS; i++) {
+    const nombre = String(datos.get(`nombre_${i}`) ?? "").slice(0, 200);
+    if (nombre.trim()) platos.push({ nombre, precio: leerPrecio(String(datos.get(`precio_${i}`) ?? "").slice(0, 20)) });
+  }
+  const r = esquemaPlatos.safeParse({ lugar: datos.get("lugar"), platos });
+  if (!r.success) return { estado: "error", mensaje: "Revisa los datos", errores: [...new Set(r.error.issues.map((i) => i.message))], intento: Date.now() };
+  const m = await miLugar(r.data.lugar);
+  if ("error" in m) return { estado: "error", mensaje: m.error, intento: Date.now() };
+
+  const anotado = await reservar(m.usuario.id, m.lugar.id, "ficha", ["ficha", "estado"], LIMITES.ficha, "Cambió: lo más pedido");
+  if (!anotado) return { estado: "error", mensaje: LIMITE_DIA, intento: Date.now() };
+  const { error } = await crearClienteAdmin().rpc("guardar_platos", {
+    lugar: m.lugar.id,
+    nombres: r.data.platos.map((p) => p.nombre),
+    precios: r.data.platos.map((p) => p.precio),
+  });
+  if (error) {
+    await quitar(anotado);
+    // PGRST202: la función no existe (la migración 0025 todavía no se aplicó)
+    const sinMigracion = error.code === "PGRST202" || error.code === "42883";
+    return {
+      estado: "error",
+      mensaje: sinMigracion ? "Esta función todavía no está lista. Inténtalo más tarde." : (mensajeModeracion(error) ?? "No se pudo guardar. Inténtalo de nuevo."),
+      intento: Date.now(),
+    };
+  }
+  revalidatePath("/", "layout");
+  return { estado: "ok", mensaje: r.data.platos.length ? "Guardado" : "Quitaste todos los platos", intento: Date.now() };
 }
 
 /** ¿La ficha es de un guía turístico? (los recorridos son solo para guías) */
