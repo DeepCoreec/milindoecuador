@@ -1,3 +1,4 @@
+import { categoriaDeOrden } from "@/lib/busqueda-dicha";
 /*
  * Lo que Paumi puede mover DENTRO de la página (2026-11-01, pedido del usuario: "que controle más la funcionalidad de la
  * página, que vaya moviendo según lo que busque el usuario"). La IA solo elige una palabra de estas listas; la página
@@ -126,6 +127,9 @@ const SECCIONES_DICHAS: [Seccion, string, RegExp][] = [
 // "llévame a…", "muéstrame…", "baja a…", "abre…" (o solo el nombre)
 const VERBO = /^(?:(?:llevame|lleva|ve|vamos|ir|abre|abrir|muestrame|muestra|ensename|quiero ver|ver|pon|entra|baja|bajar|anda|dame)(?: (?:a|al|hasta|en))? )?(?:la seccion de |la pagina de |la parte de )?/;
 
+// Palabras de relleno al principio de una orden: "quiero un almuerzo" → "almuerzo"
+const INTRO = /^(?:(?:quiero|busco|necesito|dame|hay|tienes|tienen)\s+)?(?:(?:un|una|unos|unas|algun|alguna|el|la|los|las|de|para)\s+)*/;
+
 /**
  * Atajos que la página hace al instante, sin preguntarle a la IA (2026-11-01: más rápido por voz, la IA a veces decía
  * "listo" sin mover nada, y así Haiku solo se usa para preguntas de verdad). Solo frases cortas que son SOLO una orden
@@ -149,5 +153,10 @@ export function atajo(
   // …después una categoría o una página de la guía
   for (const [slug, nombre, re] of CATEGORIAS_DICHAS) if (re.test(resto)) return { navegar: `/guayaquil/${slug}`, respuesta: `Te llevo a ${nombre}.` };
   for (const [ruta, nombre, re] of PAGINAS_DICHAS) if (re.test(resto)) return { navegar: ruta, respuesta: `Te llevo a ${nombre}.` };
+  // Por último, el diccionario del buscador (fase 44.3): «quiero un almuerzo», «un gimnasio». Solo si la frase es una orden
+  // corta (sin "donde", "barato", sectores…): lo demás es una pregunta y se la contesta la IA.
+  const sola = resto.replace(INTRO, "").trim();
+  const delDiccionario = sola ? categoriaDeOrden(sola.split(" ")) : null;
+  if (delDiccionario) return { navegar: `/guayaquil/${delDiccionario.categoria}`, respuesta: `Te llevo a ${delDiccionario.nombre}.` };
   return null;
 }
