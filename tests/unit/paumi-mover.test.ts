@@ -71,6 +71,28 @@ describe("atajos que hace la página sin la IA", () => {
     expect(atajo("sube el volumen de la música que suena en el bar de la esquina por favor")).toBeNull();
     expect(atajo("arriba el Barcelona")).toBeNull();
   });
+  it("el diccionario del buscador también es atajo cuando la frase es solo una orden corta (fase 44.3)", () => {
+    expect(atajo("quiero un almuerzo")).toEqual({ navegar: "/guayaquil/restaurantes", respuesta: "Te llevo a Restaurantes." });
+    expect(atajo("Quiero ver un gimnasio")?.navegar).toBe("/guayaquil/ejercicio");
+    expect(atajo("busco hostal")?.navegar).toBe("/guayaquil/hoteles");
+    expect(atajo("necesito un tour")?.navegar).toBe("/guayaquil/guias");
+    expect(atajo("karaoke por favor")?.navegar).toBe("/guayaquil/vida-nocturna");
+    expect(atajo("comer ceviche")?.navegar).toBe("/guayaquil/restaurantes");
+  });
+  it("con el diccionario, una pregunta de verdad NO es atajo: se la contesta la IA", () => {
+    expect(atajo("quiero un almuerzo barato en Urdesa")).toBeNull(); // pide filtros
+    expect(atajo("dónde puedo comer un buen ceviche")).toBeNull();
+    expect(atajo("quiero un helado y un gimnasio")).toBeNull(); // dos categorías distintas
+    expect(atajo("encebolado")).toBeNull(); // sin perdonar errores de escritura: dudoso va a la IA
+    expect(atajo("quiero la historia")).toBeNull(); // palabra ambigua
+    expect(atajo("un almuerzo que no sea caro cerca del malecon")).toBeNull();
+  });
+  it("el atajo del diccionario solo lleva a rutas internas de categorías", () => {
+    for (const f of ["almuerzo", "hotel", "gimnasio", "helado", "museo", "celular", "tour", "bar", "playa", "mercado", "parque"]) {
+      const r = atajo(`quiero ${f}`);
+      expect(r?.navegar, f).toMatch(/^\/guayaquil\/[a-z-]+$/);
+    }
+  });
   it("Paumi trata de tú, como en Ecuador", async () => {
     const { instrucciones } = await import("@/lib/paumi/personaje");
     expect(instrucciones([], false)).toContain("NUNCA de vos");

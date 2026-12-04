@@ -105,3 +105,26 @@ export function sugerirCategoria(q: string): Sugerencia | null {
   }
   return mejor?.s ?? null;
 }
+
+/**
+ * Palabras que en el diccionario sirven para buscar, pero dichas solas no son una orden clara: «historia» puede ser la
+ * sección de una ficha, «noche» o «familia» son demasiado generales. Los atajos de Paumi no las usan.
+ */
+const AMBIGUAS = new Set(["historia", "familia", "familiar", "arte", "noche", "cuarto", "seco", "plaza", "isla", "juegos", "tipico", "tipica", "cultura"]);
+
+/**
+ * Para los atajos de Paumi (fase 44.3): solo si TODAS las palabras (una o dos) están en el diccionario, no son ambiguas y
+ * son de la misma categoría. Sin perdonar errores de escritura: si hay duda, la pregunta va a la IA, que sí entiende.
+ */
+export function categoriaDeOrden(palabras: string[]): Sugerencia | null {
+  if (palabras.length === 0 || palabras.length > 2) return null;
+  let encontrada: Sugerencia | null = null;
+  for (const palabra of palabras) {
+    if (AMBIGUAS.has(palabra)) return null;
+    const de = DICCIONARIO.find(([, , conocidas]) => conocidas.includes(palabra));
+    if (!de) return null;
+    if (encontrada && encontrada.categoria !== de[0]) return null;
+    encontrada = { categoria: de[0], nombre: de[1] };
+  }
+  return encontrada;
+}
