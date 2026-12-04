@@ -562,7 +562,8 @@ export function Paumi() {
       const t = (e as CustomEvent<PreguntarPaumi>).detail?.texto;
       if (typeof t !== "string" || !t.trim()) return;
       abrir();
-      setTexto(t.trim().slice(0, MAX_MENSAJE));
+      // Si la persona ya había escrito algo, no se lo pisamos (revisión independiente 2026-12-04)
+      setTexto((antes) => (antes.trim() ? antes : t.trim().slice(0, MAX_MENSAJE)));
     };
     window.addEventListener(EVENTO_PREGUNTAR_PAUMI, alPreguntar);
     return () => window.removeEventListener(EVENTO_PREGUNTAR_PAUMI, alPreguntar);

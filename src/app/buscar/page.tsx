@@ -60,7 +60,7 @@ export default async function PaginaBuscar({ searchParams }: PageProps<"/buscar"
             {lugares.length === 0
               ? `No encontramos negocios con «${q}».`
               : sugerida
-                ? `No hay nada con «${q}» en el nombre, pero esto es lo que hay en ${sugerida.nombre}:`
+                ? `No hay nada con «${q}» en el nombre, pero hay ${lugares.length === 1 ? "1 lugar" : `${lugares.length} lugares`} en ${sugerida.nombre}:`
                 : `${lugares.length === 1 ? "1 lugar" : `${lugares.length} lugares`} con «${q}»`}
           </p>
         )}
